@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1e3a8a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="60天音视频打卡">
+<title>60 天嵌入式音视频 · 每日打卡本</title>
+<style>
+:root{
+  --bg:#f2f4f9; --card:#ffffff; --text:#12192b; --muted:#69718a;
+  --line:#e3e7f0; --chip:#eef2fb; --brand:#4338ca; --brand2:#0891b2;
+  --ok:#12b76a; --warn:#f79009; --shadow:0 10px 26px -18px rgba(18,25,43,.55);
+}
+html[data-theme="dark"]{
+  --bg:#0a0f1f; --card:#141b30; --text:#e7ecf7; --muted:#8e9ab5;
+  --line:#232c46; --chip:#1b2440; --brand:#8fa2ff; --brand2:#38d0e8;
+  --ok:#12b76a; --warn:#f79009; --shadow:0 10px 26px -18px rgba(0,0,0,.9);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:var(--bg);color:var(--text);font-size:15px;line-height:1.55;
+  -webkit-font-smoothing:antialiased;padding-bottom:36px;
+  overflow-x:clip;-webkit-text-size-adjust:100%;
+  transition:background .25s ease,color .25s ease;
+}
+.wrap{max-width:800px;margin:0 auto;padding:0 14px}
+
+/* Hero */
+.hero{position:relative;overflow:hidden;border-radius:22px;padding:24px 20px 18px;margin:14px 0 10px;
+  background:linear-gradient(135deg,#1e3a8a 0%,#4338ca 48%,#0891b2 100%);color:#fff;
+  box-shadow:0 22px 44px -26px rgba(30,58,138,.9)}
+.hero::after{content:"";position:absolute;right:-60px;top:-70px;width:220px;height:220px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,255,255,.26),transparent 68%)}
+.hero::before{content:"";position:absolute;left:-50px;bottom:-80px;width:200px;height:200px;border-radius:50%;
+  background:radial-gradient(circle,rgba(56,208,232,.28),transparent 70%)}
+.hero>*{position:relative;z-index:1}
+.cap{display:inline-flex;align-items:center;gap:6px;font-size:11px;letter-spacing:.14em;font-weight:600;
+  padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.28)}
+.hero h1{font-size:21px;line-height:1.32;margin:12px 0 4px;font-weight:800;letter-spacing:.2px}
+.hero .sub{margin:0;font-size:12.5px;color:rgba(255,255,255,.82)}
+.pbar{margin-top:16px;height:9px;border-radius:999px;background:rgba(255,255,255,.24);overflow:hidden}
+.pbar i{display:block;height:100%;width:0;border-radius:999px;
+  background:linear-gradient(90deg,#fff,#b9f2ff);transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.pmeta{display:flex;justify-content:space-between;margin-top:7px;font-size:11.5px;color:rgba(255,255,255,.8)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
+.stat{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.2);border-radius:13px;padding:9px 10px}
+.stat b{display:block;font-size:19px;font-weight:800;letter-spacing:.3px;font-variant-numeric:tabular-nums}
+.stat span{font-size:11px;color:rgba(255,255,255,.78)}
+
+/* Toolbar */
+.toolbar{position:sticky;top:0;z-index:30;display:flex;flex-wrap:wrap;gap:8px;align-items:center;
+  padding:9px 0 9px;background:var(--bg);transition:background .25s}
+.chips{display:flex;gap:6px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:999px;
+  padding:7px 13px;font-size:12.5px;font-weight:600;cursor:pointer;transition:.18s;white-space:nowrap}
+.chip.on{background:var(--brand);border-color:var(--brand);color:#fff;box-shadow:0 6px 14px -8px var(--brand)}
+html[data-theme="dark"] .chip.on{color:#0a0f1f}
+.search{flex:1 1 130px;min-width:110px;display:flex;align-items:center;gap:6px;background:var(--card);
+  border:1px solid var(--line);border-radius:999px;padding:0 12px;height:36px}
+.search input{flex:1;border:0;outline:0;background:transparent;color:var(--text);font-size:13px;font-family:inherit}
+.search svg{opacity:.45;flex:none}
+.tools{display:flex;gap:6px;margin-left:auto}
+.ibtn{height:36px;min-width:36px;padding:0 10px;border-radius:10px;border:1px solid var(--line);
+  background:var(--card);color:var(--muted);font-size:12px;font-weight:600;cursor:pointer;transition:.18s}
+.ibtn:active{transform:scale(.96)}
+
+/* Weeks */
+.week{margin:16px 0 6px}
+.whead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:0 4px 8px}
+.whead .wt{font-size:14px;font-weight:800;letter-spacing:.2px}
+.whead .wt em{font-style:normal;color:var(--muted);font-weight:600;font-size:12px;margin-left:6px}
+.whead .wp{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.wbar{height:4px;border-radius:999px;background:var(--line);overflow:hidden;margin:0 4px 10px}
+.wbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--brand),var(--brand2));transition:width .45s}
+
+/* Day card */
+.day{display:grid;grid-template-columns:36px 1fr 30px;gap:10px;align-items:start;background:var(--card);
+  border:1px solid var(--line);border-radius:15px;padding:12px;margin-bottom:8px;box-shadow:var(--shadow);
+  transition:opacity .2s,border-color .2s,transform .12s}
+.day.hit{border-color:var(--brand2)}
+.day.done{opacity:.55}
+.dnum{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:12.5px;
+  font-weight:800;background:var(--chip);color:var(--brand);font-variant-numeric:tabular-nums;letter-spacing:.3px}
+.day.done .dnum{background:rgba(18,183,106,.14);color:var(--ok)}
+.dmain{min-width:0}
+.drow{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.d-title{font-size:14.5px;font-weight:700;line-height:1.4}
+.day.done .d-title{text-decoration:line-through;text-decoration-color:rgba(18,183,106,.55)}
+.hpill{font-size:10.5px;font-weight:700;color:var(--brand);background:var(--chip);border-radius:999px;padding:2px 7px;white-space:nowrap}
+.ddesc{margin:5px 0 0;font-size:12.5px;color:var(--muted);line-height:1.62}
+.dout{margin:7px 0 0;font-size:12px;color:var(--text);background:var(--chip);border-radius:9px;padding:6px 9px;
+  border-left:3px solid var(--brand2);line-height:1.55}
+.dout b{color:var(--brand2);font-size:11px;font-weight:800;margin-right:6px;letter-spacing:.4px}
+.note{margin-top:7px}
+.note summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:5px;font-size:11.5px;
+  color:var(--muted);font-weight:600;padding:2px 0}
+.note summary::-webkit-details-marker{display:none}
+.note summary::before{content:"";width:0;height:0;border-left:5px solid currentColor;border-top:4px solid transparent;
+  border-bottom:4px solid transparent;transition:transform .2s;opacity:.7}
+.note[open] summary::before{transform:rotate(90deg)}
+.note textarea{width:100%;margin-top:6px;border:1px dashed var(--line);border-radius:10px;background:transparent;
+  color:var(--text);padding:8px 10px;font-size:12.5px;font-family:inherit;line-height:1.6;resize:vertical;outline:0}
+.note textarea:focus{border-style:solid;border-color:var(--brand2)}
+.tick{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);background:transparent;
+  display:grid;place-items:center;cursor:pointer;padding:0;transition:.18s;margin-top:2px}
+.tick svg{width:15px;height:15px;stroke:transparent;transition:.18s}
+.day.done .tick{background:var(--ok);border-color:var(--ok)}
+.day.done .tick svg{stroke:#fff}
+.tick:active{transform:scale(.9)}
+
+/* Deliverables */
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:18px 0;box-shadow:var(--shadow)}
+.card h2{margin:0 0 4px;font-size:15px;font-weight:800}
+.card .hint{margin:0 0 12px;font-size:12px;color:var(--muted)}
+.deliv{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px dashed var(--line);cursor:pointer}
+.deliv:first-of-type{border-top:0}
+.deliv .box{flex:none;width:20px;height:20px;border-radius:6px;border:2px solid var(--line);margin-top:1px;
+  display:grid;place-items:center;transition:.18s}
+.deliv .box svg{width:12px;height:12px;stroke:transparent}
+.deliv.on .box{background:var(--ok);border-color:var(--ok)}
+.deliv.on .box svg{stroke:#fff}
+.deliv span{font-size:13px;line-height:1.55}
+.deliv.on span{color:var(--muted);text-decoration:line-through}
+
+.foot{text-align:center;font-size:11.5px;color:var(--muted);padding:10px 6px 0;line-height:1.7}
+.empty{text-align:center;color:var(--muted);font-size:13px;padding:40px 0}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);background:rgba(18,25,43,.92);color:#fff;
+  font-size:12.5px;padding:9px 16px;border-radius:999px;opacity:0;pointer-events:none;transition:.28s;z-index:99}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media (max-width:400px){
+  .hero h1{font-size:19px}
+  .day{grid-template-columns:32px 1fr 28px;gap:8px;padding:11px}
+  .dnum{width:32px;height:32px;font-size:11.5px}
+  .tools{width:100%;margin-left:0}
+  .ibtn{flex:1}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="cap">60-DAY ROADMAP</div>
+    <h1>60 天嵌入式 Linux 音视频<br>求职路线 · 每日打卡</h1>
+    <p class="sub">约 152 小时 · C / 多线程 / V4L2 · 每天勾一格</p>
+    <div class="pbar"><i id="pbar"></i></div>
+    <div class="pmeta"><span id="pctxt">0 / 60 天</span><span id="pctnum">0%</span></div>
+    <div class="stats">
+      <div class="stat"><b id="sdone">0</b><span>已完成天数</span></div>
+      <div class="stat"><b id="shour">0</b><span>已投入学时</span></div>
+      <div class="stat"><b id="sleft">60</b><span>剩余天数</span></div>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <div class="chips">
+      <button class="chip on" data-f="all">全部</button>
+      <button class="chip" data-f="todo">未完成</button>
+      <button class="chip" data-f="done">已完成</button>
+    </div>
+    <label class="search">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
+      <input id="q" type="search" placeholder="搜索主题 / 关键词">
+    </label>
+    <div class="tools">
+      <button class="ibtn" id="btnTheme" title="切换深色">深色</button>
+      <button class="ibtn" id="btnExport" title="导出进度">备份</button>
+      <button class="ibtn" id="btnImport" title="导入进度">导入</button>
+      <button class="ibtn" id="btnReset" title="清空进度">重置</button>
+    </div>
+    <input id="file" type="file" accept="application/json" hidden>
+  </div>
+
+  <main id="list"></main>
+
+  <section class="card" id="delivCard">
+    <h2>60 天交付清单</h2>
+    <p class="hint">结束时逐项确认，全部打勾即为作品包完整。</p>
+    <div id="delivList"></div>
+  </section>
+
+  <p class="foot">进度与记录仅保存在本机浏览器（localStorage）<br>换手机/清缓存前请先用「备份」导出 JSON</p>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const KEY = "av60.v1";
+const DATA = {"weeks":[{"name":"第 1 周","title":"工具链与音视频基础","start":1,"end":7,"days":[{"n":1,"h":2.0,"title":"盘点环境与目标岗位","desc":"列出已有 Linux 环境、摄像头/麦克风、编译器、FFmpeg、Git；找 5 个目标城市的嵌入式音视频岗位，摘录反复出现的技能词；建项目仓库与学习日志。","out":"环境清单、岗位技能清单、仓库初始化。"},{"n":2,"h":2.0,"title":"Linux 工程构建复习","desc":"复习 gcc/g++、头文件与链接、静态/动态库、Makefile 或 CMake、交叉编译基本概念；写一个有库依赖的最小 C/C++ 工程。","out":"一键构建脚本和依赖说明。"},{"n":3,"h":2.0,"title":"像素格式与图像尺寸","desc":"理解 RGB、YUV、NV12、YUYV、I420，平面/半平面/打包格式；计算 720p/1080p 的帧大小与带宽；用 ffprobe/ffplay 查看样例媒体。","out":"格式与带宽笔记，能解释 NV12 和 YUYV 区别。"},{"n":4,"h":2.0,"title":"视频帧率、时间戳与色彩","desc":"学习 fps、PTS/DTS、time base、分辨率、色彩范围/色彩空间基础；观察可变帧率与时间戳；写小工具打印媒体流信息。","out":"媒体信息报告。"},{"n":5,"h":2.0,"title":"压缩与码率基础","desc":"理解帧内/帧间压缩、I/P/B 帧、GOP、码率、延迟、码控；对同一片段尝试不同 H.264 码率并比较文件大小与画质。","out":"参数对比表，能解释码率和画质/带宽/延迟的关系。"},{"n":6,"h":4.0,"title":"音频基础与 ALSA 观察","desc":"理解采样率、位深、声道、PCM、缓冲区、周期；用 arecord/aplay/list devices 工具观察设备；录制并播放 PCM/WAV。","out":"一段录音、音频参数记录和 ALSA 设备清单。"},{"n":7,"h":4.0,"title":"搭建项目骨架与周复盘","desc":"确定项目范围、模块边界、日志格式、错误码和目录结构；用 Git 提交骨架；写本周学习复盘及下周风险。","out":"README 初稿、目录结构图、周复盘。"}]},{"name":"第 2 周","title":"V4L2 采集链路","start":8,"end":14,"days":[{"n":8,"h":2.0,"title":"V4L2 能力与格式协商","desc":"复习 ioctl、capability、input、format；用 v4l2-ctl 列出设备能力、格式、分辨率、帧率；把查询结果写入日志。","out":"设备能力报告。"},{"n":9,"h":2.0,"title":"单平面采集与 mmap","desc":"梳理 open → VIDIOC_QUERYCAP → S_FMT → REQBUFS → QUERYBUF → mmap → QBUF/DQBUF；画状态流转图。","out":"V4L2 mmap 采集流程图。"},{"n":10,"h":2.0,"title":"写最小 V4L2 采集程序","desc":"实现设备打开、格式协商、缓冲区申请/映射、启动流、取帧、停止流与资源释放；先实现短时间采帧并统计帧数。","out":"可运行的采集原型。"},{"n":11,"h":2.0,"title":"帧保存与格式验证","desc":"把采集帧保存为原始数据；按协商格式写文件头或旁路元数据；检查帧大小、stride、bytesused，避免把 padding 当像素。","out":"一组可验证的原始帧与格式说明。"},{"n":12,"h":2.0,"title":"超时、错误与断开恢复","desc":"处理 EINTR、EAGAIN、poll/select 超时、设备断开、DQBUF 错误；为每个失败路径加日志和资源清理。","out":"错误处理清单及至少 3 个故障注入记录。"},{"n":13,"h":4.0,"title":"多平面与实际设备差异","desc":"了解 single-planar 与 multi-planar API、驱动报告能力与实际支持差异；读取一份多平面设备文档/示例，检查自己设备是否需要该路径。","out":"支持范围说明；未支持项写明边界。"},{"n":14,"h":4.0,"title":"V4L2 采集里程碑","desc":"连续采集 10 分钟或 10,000 帧，统计帧数、丢帧、错误和内存；用 v4l2-ctl/日志交叉验证；代码整理并打 tag。","out":"采集性能记录、演示视频/日志、周复盘。"}]},{"name":"第 3 周","title":"ALSA 与并发数据通路","start":15,"end":21,"days":[{"n":15,"h":2.0,"title":"ALSA PCM 流程","desc":"理解 PCM open、hw_params、prepare、read/write、recover、drain；用 tinyalsa/ALSA 工具或现有库实现最小采集/播放。","out":"ALSA API 流程图。"},{"n":16,"h":2.0,"title":"音频缓冲与 underrun/overrun","desc":"观察 period、buffer、avail、latency；理解 XRUN、恢复策略和采集阻塞；记录实际设备可用参数。","out":"音频缓冲参数与延迟估算。"},{"n":17,"h":2.0,"title":"线程划分与队列设计","desc":"设计采集线程、编码/写盘线程；选择有界队列，定义满队列策略、背压、退出/关闭协议；画线程时序图。","out":"并发设计说明。"},{"n":18,"h":2.0,"title":"实现线程安全有界队列","desc":"用 mutex/condition variable 实现可关闭队列；支持超时等待、容量上限、停止唤醒；补充断言和日志。","out":"独立队列模块与简单压测。"},{"n":19,"h":2.0,"title":"所有权、生命周期与拷贝","desc":"定义帧 buffer 所有权、引用/拷贝策略、缓冲池回收时机；检查竞态、死锁、悬挂指针；用 sanitizers 或 Valgrind 检查用户态部分。","out":"buffer 生命周期图与问题修复记录。"},{"n":20,"h":4.0,"title":"打通视频/音频双路采集","desc":"并行获取摄像头与麦克风数据，附带单调时钟时间戳；先不追求精确同步，记录起始偏移、时间戳抖动和队列积压。","out":"双路采集日志与问题清单。"},{"n":21,"h":4.0,"title":"线程模型稳定性检查","desc":"连续运行 30 分钟，检查 CPU、内存、队列深度、帧率、音频 XRUN；修正退出、异常停止和资源释放路径。","out":"稳定性记录、线程模型复盘。"}]},{"name":"第 4 周","title":"FFmpeg 编码、封装与同步","start":22,"end":28,"days":[{"n":22,"h":2.0,"title":"FFmpeg 架构与工具链","desc":"区分 libavdevice、libavformat、libavcodec、libavutil、libswscale、libswresample；用 ffmpeg/ffprobe 完成一次转封装与一次转码。","out":"常用命令与库职责速查表。"},{"n":23,"h":2.0,"title":"编码器参数与低延迟取舍","desc":"实践 H.264 编码参数：profile、GOP、B 帧、码率/CRF、preset、tune；比较延迟、CPU、文件大小和播放兼容性。","out":"两组编码参数实测。"},{"n":24,"h":2.0,"title":"C API 编码视频帧","desc":"使用 FFmpeg C API 创建 AVCodecContext，设置像素格式/尺寸/time_base，送帧、取包，正确处理 EAGAIN、flush 和资源释放。","out":"原始帧编码为 H.264 的最小程序。"},{"n":25,"h":2.0,"title":"封装与时间戳","desc":"学习 AVFormatContext、stream、codecpar、packet、rescale_q、write_header/write_frame/trailer；把视频包封装进 MP4 或 MPEG-TS。","out":"可播放录制文件与 ffprobe 检查结果。"},{"n":26,"h":2.0,"title":"像素格式转换与内存布局","desc":"使用 swscale 把采集格式转成编码器所需格式；关注 linesize、对齐、色彩范围和转换成本；测量转换耗时。","out":"像素转换模块和耗时记录。"},{"n":27,"h":4.0,"title":"音频编码与重采样","desc":"实现 PCM → AAC（或设备可用的编码格式），理解 sample_fmt、channel_layout、frame_size、resampler 与时间基；处理尾帧和 flush。","out":"可播放的音频文件与参数说明。"},{"n":28,"h":4.0,"title":"音视频同步与录制里程碑","desc":"把音视频写入同一容器；统一时间基，按时间戳交错写包；观察音画偏移，分析采集起始偏差、漂移与缓冲积压。","out":"一段带音视频的录制样例、同步测试报告、周复盘。"}]},{"name":"第 5 周","title":"网络传输与 GStreamer","start":29,"end":35,"days":[{"n":29,"h":2.0,"title":"TCP/UDP 与 RTP 基础","desc":"复习 socket、阻塞/非阻塞、TCP/UDP、MTU、丢包、抖动；理解 RTP/RTCP 的序号、时间戳与负载类型。","out":"端到端网络链路图。"},{"n":30,"h":2.0,"title":"RTSP 会话与 SDP","desc":"理解 RTSP 控制面与 RTP 媒体面，OPTIONS/DESCRIBE/SETUP/PLAY/TEARDOWN、SDP 基本字段；抓取并解释一次会话。","out":"RTSP/RTP 抓包或日志注释。"},{"n":31,"h":2.0,"title":"搭建本地 RTSP 测试服务","desc":"在开发机上使用成熟 RTSP server（如 MediaMTX 等）搭建本地测试环境；确认端口、路径、防火墙与客户端可达性。","out":"可重复启动的测试环境说明。"},{"n":32,"h":2.0,"title":"FFmpeg 推流与播放验证","desc":"将编码流发布到 RTSP/RTP，使用 ffplay/VLC 拉流；测量启动时间、端到端延迟和断线恢复情况。","out":"端到端推拉流录屏/日志。"},{"n":33,"h":2.0,"title":"网络抖动与缓冲策略","desc":"模拟弱网/限速/丢包（在本机测试环境）；观察 jitter buffer、队列长度、延迟增长与恢复；明确低延迟和抗丢包取舍。","out":"弱网测试表。"},{"n":34,"h":4.0,"title":"GStreamer pipeline 入门","desc":"理解 element、pad、caps、pipeline、bus、state；用 gst-launch 搭建采集/编码/推流 pipeline；学会 GST_DEBUG 定位协商失败。","out":"至少两条 pipeline 与 caps 说明。"},{"n":35,"h":4.0,"title":"FFmpeg 与 GStreamer 对照","desc":"分别用两种方案完成同一条简单处理链；比较开发效率、诊断性、依赖、平台插件/硬件加速支持；决定主项目采用哪条实现路径。","out":"技术选型记录、周复盘。"}]},{"name":"第 6 周","title":"完整项目集成与系统调试","start":36,"end":42,"days":[{"n":36,"h":2.0,"title":"应用架构定稿","desc":"明确线程、队列、模块 API、配置项、日志级别、信号退出、错误传播；画最终架构图并拆分任务。","out":"架构图 v1 与模块接口。"},{"n":37,"h":2.0,"title":"集成采集到编码","desc":"把 V4L2 采集接入编码线程，处理 backpressure；实现启动/停止、配置读取和可重复错误退出。","out":"视频链路集成版。"},{"n":38,"h":2.0,"title":"接入音频与同步","desc":"把 ALSA PCM 接入音频编码/封装；对齐时间戳策略，添加队列水位、首帧时间和延迟统计。","out":"音视频集成版。"},{"n":39,"h":2.0,"title":"录制/推流模式与配置","desc":"支持本地录制和网络推流两种模式；配置采集格式、码率、地址、日志等级；配置错误时给出清楚提示。","out":"命令行参数/配置样例。"},{"n":40,"h":2.0,"title":"日志、统计与可诊断性","desc":"加入帧率、丢帧、队列深度、编码耗时、码率、音频 XRUN、推流重连计数；避免只打印“失败”。","out":"状态统计输出样例。"},{"n":41,"h":4.0,"title":"运行稳定性与资源治理","desc":"连续运行至少 1 小时；检查内存增长、线程退出、文件句柄、设备重连、磁盘写满/网络断开；能复现的问题写成最小案例。","out":"稳定性测试报告与修复提交。"},{"n":42,"h":4.0,"title":"性能基线与瓶颈定位","desc":"用 top/htop、pidstat、perf（可用时）、strace、日志和时间测量定位 CPU/IO/队列瓶颈；记录优化前后，不以猜测代替数据。","out":"性能基线表、至少一条有证据的优化记录、周复盘。"}]},{"name":"第 7 周","title":"嵌入式平台适配、故障定位、工程化","start":43,"end":49,"days":[{"n":43,"h":2.0,"title":"交叉编译与目标系统信息","desc":"如果有 ARM 板，确认架构、libc、内核、工具链、sysroot、SDK、库 ABI；没有板则在 x86 Linux 建立清晰的构建配置并研究一个目标板 SDK 示例。","out":"构建环境说明。"},{"n":44,"h":2.0,"title":"部署与依赖排查","desc":"学会 ldd/readelf、动态库搜索路径、版本兼容、打包依赖；编写部署脚本或清晰手动步骤，验证干净环境启动。","out":"部署说明。"},{"n":45,"h":2.0,"title":"硬件编解码器与平台差异","desc":"理解软件编码与硬件编码的接口差异、buffer 导入/导出和零拷贝概念；针对手头平台查厂商 SDK/API 文档；把“通用 FFmpeg”与“厂商插件/MPP”等边界写清楚。","out":"平台适配表；不虚构没有实测的硬件能力。"},{"n":46,"h":2.0,"title":"内存带宽、拷贝与延迟预算","desc":"估算采集、转换、编码、传输各阶段的吞吐与缓存占用；逐段打点，找出多余拷贝；整理目标帧率下的延迟预算。","out":"数据流与内存预算图。"},{"n":47,"h":2.0,"title":"故障分析方法","desc":"复盘常见问题：无设备、格式不支持、花屏、音画不同步、推流卡顿、内存泄漏、偶现死锁；按现象—证据—假设—验证—根因—修复写报告。","out":"一份完整故障分析报告。"},{"n":48,"h":4.0,"title":"代码质量与自动化","desc":"加入静态检查/编译告警、格式化、单元测试（队列/时间戳等可隔离模块）、基本 CI 构建脚本；检查许可证和第三方依赖声明。","out":"质量检查脚本与通过记录。"},{"n":49,"h":4.0,"title":"项目发布候选版","desc":"从干净目录重新构建；核对 README、依赖、架构图、运行命令、已知限制、性能指标；创建 v1.0 tag。","out":"可复现的发布候选版本、周复盘。"}]},{"name":"第 8 周","title":"作品打磨、面试与求职","start":50,"end":56,"days":[{"n":50,"h":2.0,"title":"README 与演示素材","desc":"写清需求、系统架构、关键设计、编译/运行、测试环境、性能指标、限制；录一段不超过 3 分钟的演示。","out":"README 完整版、演示视频/终端录屏。"},{"n":51,"h":2.0,"title":"项目讲解稿","desc":"按“场景—架构—难点—数据—取舍—结果—不足”准备 3 分钟和 10 分钟两个版本；用非行话语言讲清项目价值。","out":"两版讲稿。"},{"n":52,"h":2.0,"title":"V4L2/ALSA/FFmpeg 面试题","desc":"不背定义，口述采集流程、buffer 生命周期、格式协商、时间戳、EAGAIN、flush、音频 XRUN、常见同步问题；把答不顺的点回到代码验证。","out":"面试题答案卡至少 10 题。"},{"n":53,"h":2.0,"title":"Linux 与并发面试题","desc":"复习进程/线程、锁与条件变量、死锁、内存、文件描述符、select/poll/epoll、信号、日志/strace；结合项目讲一个并发问题及排查过程。","out":"问题清单与自己的答案。"},{"n":54,"h":2.0,"title":"流媒体与编码面试题","desc":"复习 H.264/H.265、GOP、RTP/RTSP、丢包/抖动、码率/延迟、容器/编码格式区别、软硬编码权衡；画一张端到端链路图。","out":"流媒体题卡和链路图。"},{"n":55,"h":4.0,"title":"简历与岗位匹配","desc":"针对 5 个岗位拆出共同要求；简历项目写出技术栈、本人实现、可量化指标、问题定位案例；避免把“了解”写成“精通”。","out":"音视频方向简历 v1、岗位匹配表。"},{"n":56,"h":4.0,"title":"模拟面试与补缺","desc":"做一次 45 分钟技术模拟：C/Linux、多线程、V4L2、音视频链路、项目追问；复盘卡壳问题，选最重要的 2 个补齐。","out":"模拟面试复盘、周复盘。"}]},{"name":"最后 4 天","title":"查漏补缺与交付","start":57,"end":60,"days":[{"n":57,"h":2.0,"title":"按目标岗位做最后适配","desc":"选择应用开发/设备集成/平台 BSP 中最匹配的一类；按岗位职责调整 README 首页和简历项目顺序，列出不熟悉技能的诚实回答。","out":"定向简历 v2。"},{"n":58,"h":2.0,"title":"干净环境复现","desc":"清理构建产物后重新编译、部署、录制/推流；请别人或隔天的自己仅按 README 操作，记录所有缺失步骤。","out":"复现问题清单及修订版 README。"},{"n":59,"h":2.0,"title":"最终性能与问题复盘","desc":"重跑固定测试场景，记录分辨率、帧率、码率、CPU、内存、延迟、丢帧、时长；讲清指标如何测量、结果适用的硬件和限制。","out":"最终性能表、项目复盘。"},{"n":60,"h":2.0,"title":"作品归档与求职启动","desc":"固定源码 tag、文档、演示、简历；列出 20 个目标岗位，按匹配度排序并开始投递/联系；为后续 4 周设定每周复盘与补缺计划。","out":"作品包、投递清单、下一阶段计划。"}]}],"deliver":["可编译的 C/C++ 项目和清晰 README","摄像头/音频采集与错误处理","一个可重复运行的本地录制或网络推流演示","线程模型、缓存队列、时间戳、音视频同步说明","至少 3 份可复现的问题定位记录（日志、工具、根因、修复）","一页架构图、性能数据和 3 分钟项目讲解稿","针对目标岗位定制的简历项目描述与面试题答案"]};
+const TOTAL_DAYS = 60;
+const TOTAL_HOURS = 152;
+
+let st = { done: {}, notes: {}, deliv: {}, theme: "" };
+try { const raw = localStorage.getItem(KEY); if (raw) Object.assign(st, JSON.parse(raw)); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+
+let filter = "all", query = "";
+
+const $ = (s, r) => (r || document).querySelector(s);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad = n => (n < 10 ? "0" + n : "" + n);
+
+function toast(msg) {
+  const t = $("#toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(t._tm); t._tm = setTimeout(() => t.classList.remove("show"), 1600);
+}
+
+function applyTheme() {
+  const dark = st.theme === "dark";
+  document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+  $("#btnTheme").textContent = dark ? "浅色" : "深色";
+  const m = document.querySelector('meta[name="theme-color"]');
+  if (m) m.setAttribute("content", dark ? "#0a0f1f" : "#1e3a8a");
+}
+
+function stats() {
+  let done = 0, hours = 0;
+  DATA.weeks.forEach(w => w.days.forEach(d => { if (st.done[d.n]) { done++; hours += d.h; } }));
+  const pct = TOTAL_DAYS ? Math.round(done / TOTAL_DAYS * 100) : 0;
+  $("#pbar").style.width = pct + "%";
+  $("#pctxt").textContent = done + " / " + TOTAL_DAYS + " 天";
+  $("#pctnum").textContent = pct + "%";
+  $("#sdone").textContent = done;
+  $("#shour").textContent = (Math.round(hours * 10) / 10) + "h";
+  $("#sleft").textContent = TOTAL_DAYS - done;
+  return { done, hours, pct };
+}
+
+function match(d) {
+  if (filter === "todo" && st.done[d.n]) return false;
+  if (filter === "done" && !st.done[d.n]) return false;
+  if (!query) return true;
+  const hay = (pad(d.n) + " " + d.title + " " + d.desc + " " + d.out).toLowerCase();
+  return hay.indexOf(query) >= 0;
+}
+
+function render() {
+  const y = window.scrollY;
+  let html = "", shown = 0;
+  DATA.weeks.forEach(w => {
+    const days = w.days.filter(match);
+    if (!days.length) return;
+    shown += days.length;
+    const wdone = w.days.filter(d => st.done[d.n]).length;
+    const wpct = Math.round(wdone / w.days.length * 100);
+    html += '<section class="week"><div class="whead"><div class="wt">' + esc(w.name) +
+            '<em>' + esc(w.title) + '</em></div><div class="wp">' + wdone + "/" + w.days.length + ' 天</div></div>' +
+            '<div class="wbar"><i style="width:' + wpct + '%"></i></div>';
+    days.forEach(d => {
+      const on = !!st.done[d.n];
+      html += '<article class="day' + (on ? " done" : "") + (query && match(d) ? " hit" : "") + '" data-n="' + d.n + '">' +
+        '<div class="dnum">' + pad(d.n) + '</div>' +
+        '<div class="dmain">' +
+          '<div class="drow"><span class="d-title">' + esc(d.title) + '</span><span class="hpill">' + d.h + 'h</span></div>' +
+          (d.desc ? '<p class="ddesc">' + esc(d.desc) + '</p>' : '') +
+          (d.out ? '<p class="dout"><b>产出</b>' + esc(d.out) + '</p>' : '') +
+          '<details class="note"><summary>记录</summary><textarea data-note="' + d.n +
+            '" rows="3" placeholder="今天完成的可验证结果、遇到的问题、证据与结论…">' + esc(st.notes[d.n] || "") + '</textarea></details>' +
+        '</div>' +
+        '<button class="tick" data-tick="' + d.n + '" aria-label="第' + d.n + '天完成">' +
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>' +
+        '</button>' +
+      '</article>';
+    });
+    html += '</section>';
+  });
+  $("#list").innerHTML = shown ? html : '<div class="empty">没有匹配的条目</div>';
+  // deliverables
+  $("#delivList").innerHTML = DATA.deliver.map((t, i) =>
+    '<div class="deliv' + (st.deliv[i] ? " on" : "") + '" data-dl="' + i + '"><div class="box">' +
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>' +
+    '</div><span>' + esc(t) + '</span></div>'
+  ).join("");
+  stats();
+  if (y) requestAnimationFrame(() => window.scrollTo(0, y));
+}
+
+$("#list").addEventListener("click", e => {
+  const b = e.target.closest("[data-tick]");
+  if (!b) return;
+  const n = +b.getAttribute("data-tick");
+  if (st.done[n]) delete st.done[n]; else st.done[n] = true;
+  save(); render();
+  if (st.done[n]) toast("Day " + pad(n) + " 完成");
+});
+
+$("#list").addEventListener("input", e => {
+  const t = e.target;
+  if (!t.hasAttribute("data-note")) return;
+  const n = +t.getAttribute("data-note");
+  if (t.value.trim()) st.notes[n] = t.value; else delete st.notes[n];
+  save();
+});
+
+$("#delivList").addEventListener("click", e => {
+  const row = e.target.closest("[data-dl]");
+  if (!row) return;
+  const i = +row.getAttribute("data-dl");
+  if (st.deliv[i]) delete st.deliv[i]; else st.deliv[i] = true;
+  save(); row.classList.toggle("on");
+});
+
+document.querySelectorAll(".chip").forEach(c => c.addEventListener("click", () => {
+  document.querySelectorAll(".chip").forEach(x => x.classList.remove("on"));
+  c.classList.add("on"); filter = c.getAttribute("data-f"); render();
+}));
+
+let qt;
+$("#q").addEventListener("input", e => {
+  clearTimeout(qt);
+  qt = setTimeout(() => { query = e.target.value.trim().toLowerCase(); render(); }, 160);
+});
+
+$("#btnTheme").addEventListener("click", () => {
+  st.theme = st.theme === "dark" ? "light" : "dark"; save(); applyTheme();
+});
+
+$("#btnExport").addEventListener("click", () => {
+  const blob = new Blob([JSON.stringify(st, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "av60-progress.json"; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+  toast("已导出 av60-progress.json");
+});
+
+$("#btnImport").addEventListener("click", () => $("#file").click());
+$("#file").addEventListener("change", e => {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const o = JSON.parse(r.result);
+      st = { done: o.done || {}, notes: o.notes || {}, deliv: o.deliv || {}, theme: o.theme || "" };
+      save(); applyTheme(); render(); toast("进度已导入");
+    } catch (err) { toast("文件格式不对"); }
+  };
+  r.readAsText(f); e.target.value = "";
+});
+
+$("#btnReset").addEventListener("click", () => {
+  if (!confirm("清空全部打卡进度和记录？此操作不可撤销。")) return;
+  st = { done: {}, notes: {}, deliv: {}, theme: st.theme };
+  save(); render(); toast("已重置");
+});
+
+applyTheme();
+render();
+</script>
+</body>
+</html>
